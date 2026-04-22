@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Advanced Weather App</title>
+
+<style>
+    body {
+        margin: 0;
+        font-family: Arial;
+        color: white;
+        text-align: center;
+        transition: 0.5s;
+    }
+
+    .container {
+        margin-top: 80px;
+    }
+
+    input {
+        padding: 10px;
+        border-radius: 5px;
+        border: none;
+    }
+
+    button {
+        padding: 10px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        margin: 5px;
+    }
+
+    .weather-box {
+        margin-top: 20px;
+        background: rgba(0,0,0,0.4);
+        padding: 20px;
+        display: inline-block;
+        border-radius: 10px;
+    }
+
+    img {
+        width: 80px;
+    }
+</style>
+</head>
+
+<body id="body">
+
+<div class="container">
+    <h1>🌦 Advanced Weather App</h1>
+
+    <input type="text" id="city" placeholder="Enter city" />
+    <button onclick="getWeather()">Search</button>
+    <button onclick="getLocationWeather()">📍 My Location</button>
+
+    <div class="weather-box" id="weatherBox" style="display:none;">
+        <h2 id="cityName"></h2>
+        <img id="icon" />
+        <h3 id="temp"></h3>
+        <p id="desc"></p>
+    </div>
+</div>
+
+<script>
+const apiKey = "df272fb6f668e592701ae9f76d0e4991"
+
+// 🎨 Change background based on weather
+function changeBackground(weather) {
+    const body = document.getElementById("body");
+
+    if (weather.includes("cloud")) {
+        body.style.background = "linear-gradient(to right, #757f9a, #d7dde8)";
+    } else if (weather.includes("rain")) {
+        body.style.background = "linear-gradient(to right, #373b44, #4286f4)";
+    } else if (weather.includes("clear")) {
+        body.style.background = "linear-gradient(to right, #f7971e, #ffd200)";
+    } else {
+        body.style.background = "linear-gradient(to right, #4facfe, #00f2fe)";
+    }
+}
+
+// 🌍 Get weather by city
+async function getWeather() {
+    const city = document.getElementById("city").value;
+
+    if (city === "") {
+        alert("Please enter city name");
+        return;
+    }
+
+    const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
+    fetchWeather(url);
+}
+
+// 📍 Get weather by location
+function getLocationWeather() {
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(position => {
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+
+            const url = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric`;
+            fetchWeather(url);
+        });
+    } else {
+        alert("Geolocation not supported");
+    }
+}
+
+// 🔄 Fetch & display weather
+async function fetchWeather(url) {
+    try {
+        const res = await fetch(url);
+        const data = await res.json();
+
+        if (data.cod !== 200) {
+            alert("City not found!");
+            return;
+        }
+
+        document.getElementById("weatherBox").style.display = "block";
+        document.getElementById("cityName").innerText = data.name;
+        document.getElementById("temp").innerText = data.main.temp + "°C";
+        document.getElementById("desc").innerText = data.weather[0].description;
+
+        const iconCode = data.weather[0].icon;
+        document.getElementById("icon").src =
+            `https://openweathermap.org/img/wn/${iconCode}@2x.png`;
+
+        changeBackground(data.weather[0].main.toLowerCase());
+    } catch (error) {
+        alert("Error fetching weather");
+    }
+}
+</script>
+
+</body>
+</html>
